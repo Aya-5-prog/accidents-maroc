@@ -25,6 +25,13 @@ df = charger()
 tot = df.groupby("annee", as_index=False)[["accidents", "tues", "blesses_graves", "blesses_legers", "victimes"]].sum()
 tot["taux_tues"] = tot["tues"] / tot["accidents"] * 100
 
+
+def par_zone(colonne: str) -> pd.DataFrame:
+    """Tableau année x zone, avec l'année en texte (évite l'affichage « 2,021 »)."""
+    return (df.assign(annee=df["annee"].astype(str))
+              .pivot(index="annee", columns="zone", values=colonne))
+
+
 onglets = st.tabs(["Évolution", "Gravité", "Modèles", "Prédiction"])
 
 with onglets[0]:
@@ -41,21 +48,25 @@ with onglets[0]:
               delta_color="inverse")
     g1, g2 = st.columns(2)
     g1.subheader("Accidents par année")
-    g1.bar_chart(df.pivot(index="annee", columns="zone", values="accidents"))
+    g1.bar_chart(par_zone("accidents"))
     g2.subheader("Tués par année")
-    g2.bar_chart(df.pivot(index="annee", columns="zone", values="tues"))
+    g2.bar_chart(par_zone("tues"))
     st.subheader("Victimes par année (tués, blessés graves, blessés légers)")
-    st.bar_chart(tot.set_index("annee")[["tues", "blesses_graves", "blesses_legers"]])
+    victimes = (tot.assign(annee=tot["annee"].astype(str)).set_index("annee")
+                [["tues", "blesses_graves", "blesses_legers"]]
+                .rename(columns={"tues": "Tués", "blesses_graves": "Blessés graves",
+                                 "blesses_legers": "Blessés légers"}))
+    st.bar_chart(victimes)
 
 with onglets[1]:
     st.subheader("Tués pour 100 accidents")
-    st.line_chart(df.pivot(index="annee", columns="zone", values="taux_tues"))
+    st.line_chart(par_zone("taux_tues"))
     moy = df.groupby("zone")["taux_tues"].mean()
     ratio = moy["Hors agglomération"] / moy["Agglomération"]
     st.info(f"Un accident hors agglomération est en moyenne **{ratio:.1f} fois plus mortel** "
             "qu'un accident en agglomération, alors qu'il est environ 4 fois moins fréquent.")
     st.subheader("Blessés graves pour 100 accidents")
-    st.line_chart(df.pivot(index="annee", columns="zone", values="taux_graves"))
+    st.line_chart(par_zone("taux_graves"))
     with st.expander("Données nettoyées"):
         st.dataframe(df, width="stretch")
 
