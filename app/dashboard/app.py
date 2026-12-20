@@ -12,7 +12,7 @@ API_URL = os.getenv("API_URL", "http://localhost:8000")
 
 st.set_page_config(page_title="Accidents de la route au Maroc", layout="wide")
 st.title("Accidents de la route au Maroc, 2021-2024")
-st.caption("Source : NARSA, statistiques des accidents de la circulation routière (data.gov.ma). "
+st.caption("Source : data.gov.ma, statistiques des accidents de la circulation routière. "
            "Données agrégées : 2 zones (agglomération / hors agglomération) par année.")
 
 
@@ -53,7 +53,7 @@ with onglets[1]:
     moy = df.groupby("zone")["taux_tues"].mean()
     ratio = moy["Hors agglomération"] / moy["Agglomération"]
     st.info(f"Un accident hors agglomération est en moyenne **{ratio:.1f} fois plus mortel** "
-            "qu'un accident en agglomération, alors qu'il est 4 à 5 fois moins fréquent.")
+            "qu'un accident en agglomération, alors qu'il est environ 4 fois moins fréquent.")
     st.subheader("Blessés graves pour 100 accidents")
     st.line_chart(df.pivot(index="annee", columns="zone", values="taux_graves"))
     with st.expander("Données nettoyées"):
