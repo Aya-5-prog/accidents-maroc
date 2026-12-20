@@ -1,0 +1,45 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 97624a398395ef20a72890f858056a40.dir
+      size: 36861
+      nfiles: 4
+    - path: src/prepare.py
+      hash: md5
+      md5: dad387a0227859fe503ed38bd3cfb920
+      size: 2914
+    outs:
+    - path: data/processed/accidents.csv
+      hash: md5
+      md5: 57721d42d36d0891c26b9e9f4baf81f6
+      size: 700
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed/accidents.csv
+      hash: md5
+      md5: 57721d42d36d0891c26b9e9f4baf81f6
+      size: 700
+    - path: src/train.py
+      hash: md5
+      md5: e086065e71d1d401970ce8c0509f4cc2
+      size: 4029
+    params:
+      params.yaml:
+        train:
+          seed: 42
+          ridge_alpha: 1.0
+          rf_estimators: 200
+    outs:
+    - path: models/metrics.json
+      hash: md5
+      md5: bed7d309227f824e2c91176e67635e78
+      size: 527
+    - path: models/model.joblib
+      hash: md5
+      md5: f0fb95274dc7639403e151b20d04c11a
+      size: 2643
