@@ -1,0 +1,20 @@
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+      - src/prepare.py
+      - data/raw
+    outs:
+      - data/processed/accidents.csv
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - data/processed/accidents.csv
+    params:
+      - train
+    outs:
+      - models/model.joblib
+    metrics:
+      - models/metrics.json:
+          cache: false

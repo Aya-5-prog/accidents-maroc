@@ -1,0 +1,4 @@
+train:
+  seed: 42
+  ridge_alpha: 1.0
+  rf_estimators: 200
